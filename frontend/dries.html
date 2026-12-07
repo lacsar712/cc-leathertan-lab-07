@@ -16,12 +16,44 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="rod-band-card" aria-label="烘干机占用带与挂杆屏">
+      <div class="card-head">
+        <h2>烘干机占用带 · 挂杆屏</h2>
+        <div class="row seat-query">
+          <input id="rod-ref" type="text" placeholder="批次鼓号（留空看全机占用带）" />
+          <button type="button" id="btn-rod-query">查询占用带</button>
+        </div>
+      </div>
+      <div id="rod-seat"></div>
+      <div id="rod-summary" class="rod-summary"></div>
+      <div id="rod-zones" class="zone-grid"></div>
+      <div id="rod-locks" class="lock-chip-row"></div>
+      <h4 class="track-title">烘干心愿历史轨（不可变快照 · rejected 只读历史）</h4>
+      <ul id="intent-track" class="intent-track"><li class="muted">输入批次查询该批烘干心愿轨迹</li></ul>
+    </section>
+
+    <section class="card" aria-label="点烘干抢挂杆">
+      <h2>点烘干 · 抢开挂杆（同批两烘干员抢开至多一笔）</h2>
+      <form id="start-form" class="grid-form" data-write-only>
+        <label>dry_no 烘干单号<input name="dry_no" type="text" required placeholder="DRY-..." /></label>
+        <label>drum_no / 批次<input name="drum_no" type="text" required placeholder="DRUM-..." /></label>
+        <label>moisture_pct 含水率%<input name="moisture_pct" type="number" step="0.1" required placeholder="如 11.2" /></label>
+        <label>zone 烘区<select name="zone"><option>A</option><option>B</option><option>C</option></select></label>
+        <label>rod_no 挂杆位（留空自动分配）<input name="rod_no" type="text" placeholder="ROD-A-01" /></label>
+        <label>status 状态<select name="status"><option>未干</option><option>烘干中</option><option>已排杆</option></select></label>
+        <label class="span2">note 备注<input name="note" type="text" placeholder="班长点烘干" /></label>
+        <button type="submit" data-write-only>点烘干 / 抢挂杆</button>
+      </form>
+      <div id="start-msg"></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（干燥主档）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（干燥登记 · 同样过不及格墙与争用闸）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>dry_no<input name="dry_no" type="text" required /></label>
         <label>drum_no<input name="drum_no" type="text" required /></label>
@@ -36,7 +68,7 @@
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（鞣革总闸快照）</h2>
       <div class="row">
         <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
         <button type="button" id="btn-cross">联读</button>

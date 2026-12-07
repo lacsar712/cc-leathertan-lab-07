@@ -16,12 +16,39 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="fat-wall-card" aria-label="加脂分档墙与脂润评分卡片">
+      <div class="card-head">
+        <h2>加脂分档墙 · 脂润评分卡片</h2>
+        <div class="row seat-query">
+          <input id="fat-ref" type="text" placeholder="鼓号/批次，如 DRUM-LT07-A" />
+          <button type="button" id="btn-fat-query">查评分卡</button>
+        </div>
+      </div>
+      <div id="fat-card" class="seat-body"><p class="muted">输入批次鼓号查询脂润评分卡；提交抽检后，本卡与烘干占用带、签章问询条同步示不及格锁。</p></div>
+      <div class="tier-wall" id="tier-wall"></div>
+    </section>
+
+    <section class="card" aria-label="加脂抽检评分写入">
+      <h2>加脂抽检评分（质检写入 · 结论持久化）</h2>
+      <form id="inspect-form" class="grid-form" data-write-only>
+        <label>drum_no / 批次<input name="drum_no" type="text" required placeholder="DRUM-..." /></label>
+        <label>评分 score<input name="score" type="number" step="0.1" min="0" max="100" required placeholder="0-100" /></label>
+        <label>档位 tier<select name="tier"><option value="">按分数自动定档</option><option>不及格</option><option>合格</option><option>优</option></select></label>
+        <label>结论 verdict<select name="verdict"><option value="">按档位/分数归一</option><option value="PASS">PASS 及格</option><option value="FAIL">FAIL 不及格（持久锁）</option></select></label>
+        <label>质检员 inspector<input name="inspector" type="text" placeholder="质检-甲" /></label>
+        <label class="span2">不及格理由 reason（回加脂评分详情；留空按档线自动生成）<input name="reason" type="text" placeholder="如：加脂油分分布不均，吸收率仅 41%，低于 60 分档线" /></label>
+        <button type="submit" data-write-only>提交抽检评分</button>
+      </form>
+      <div id="inspect-msg"></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（染色加脂主档）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（加脂主档登记）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>dye_no<input name="dye_no" type="text" required /></label>
         <label>drum_no<input name="drum_no" type="text" required /></label>
@@ -36,7 +63,7 @@
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（鞣革总闸快照）</h2>
       <div class="row">
         <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
         <button type="button" id="btn-cross">联读</button>

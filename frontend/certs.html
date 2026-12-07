@@ -16,17 +16,37 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <section class="card" id="cert-inquiry-card" aria-label="签章问询条">
+      <div class="card-head">
+        <h2>出厂鞣制签 · 签章问询条</h2>
+        <div class="row seat-query">
+          <input id="cert-ref" type="text" placeholder="鼓号/批次，如 DRUM-LT07-B-BAD" />
+          <button type="button" id="btn-cert-ask">问询</button>
+        </div>
+      </div>
+      <div id="cert-seat"><p class="muted">输入批次发起签章问询；问询条只读库表联查层中“最新脂润 PASS + 干燥挂杆”的齐套集合，不及格脂润恒红。</p></div>
+    </section>
+
+    <section class="card" aria-label="可排程签章集合">
+      <div class="card-head">
+        <h2>可排程签章集合（只读已及格脂润）</h2>
+        <button type="button" id="btn-queue-refresh">刷新队列</button>
+      </div>
+      <div id="cert-queue"><p class="muted">加载中…</p></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（鞣制签）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（签写 · 服务端再过合账门）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>cert_no<input name="cert_no" type="text" required /></label>
         <label>drum_no<input name="drum_no" type="text" required /></label>
         <label>grade<input name="grade" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>status<input name="status" type="text" required placeholder="如 已签发" /></label>
         <label>note<input name="note" type="text" /></label>
         <button type="submit" data-write-only>提交写入</button>
       </form>
@@ -36,7 +56,7 @@
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">
-      <h2>联读</h2>
+      <h2>联读（鞣革总闸快照）</h2>
       <div class="row">
         <label>引用键<input id="cross-ref" placeholder="批号/引用" /></label>
         <button type="button" id="btn-cross">联读</button>

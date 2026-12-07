@@ -129,6 +129,72 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # ===== LT07：加脂分档墙 / 干燥挂杆屏 / 签章问询条 =====
+    if method == "GET" and path == "/api/dyes/scorecard":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        svc = import_module("services.dyes_svc")
+        ref = req.query.get("drum_no") or req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes(svc.score_card(drum_no=ref)) + (None, None, None)
+    if method == "POST" and path == "/api/dyes/inspect":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        svc = import_module("services.dyes_svc")
+        try:
+            card = svc.submit_inspection(body or {}, u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"ok": True, "card": card, "item": card}) + (None, None, None)
+
+    if method == "GET" and path == "/api/dries/rod-board":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        svc = import_module("services.dries_svc")
+        ref = req.query.get("drum_no") or req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes(svc.rod_board(ref)) + (None, None, None)
+    if method == "GET" and path == "/api/dries/intents":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        svc = import_module("services.dries_svc")
+        ref = req.query.get("drum_no") or req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes({"items": svc.intent_history(ref)}) + (None, None, None)
+    if method == "POST" and path == "/api/dries/start":
+        try:
+            u = require_write(req)
+        except PermissionError as e:
+            return json_bytes({"error": str(e)}, 403) + (None, None, None)
+        svc = import_module("services.dries_svc")
+        try:
+            item = svc.start_drying(body or {}, u["username"])
+        except ValueError as e:
+            status = 409 if type(e).__name__ == "DryConflict" else 400
+            return json_bytes({"error": str(e)}, status) + (None, None, None)
+        return json_bytes({"item": item}) + (None, None, None)
+
+    if method == "GET" and path == "/api/certs/inquiry":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        svc = import_module("services.certs_svc")
+        ref = req.query.get("drum_no") or req.query.get("batch_no") or req.query.get("ref") or ""
+        return json_bytes(svc.inquiry(ref)) + (None, None, None)
+    if method == "GET" and path == "/api/certs/queue":
+        try:
+            require_login(req)
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+        svc = import_module("services.certs_svc")
+        return json_bytes(svc.schedulable_batches()) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"

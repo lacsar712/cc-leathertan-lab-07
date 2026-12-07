@@ -5,6 +5,65 @@ from __future__ import annotations
 from typing import Any
 
 from db import audit, connect, now_iso
+from services import chain_join
+
+
+# ===== LT07 签章问询条 · 合账读门（只读已及格脂润集合）=====
+def inquiry(ref: str = "") -> dict[str, Any]:
+    """签章问询条：返回灯色/可放证结论/阻断理由；不及格脂润恒为红灯。"""
+    elig = chain_join.cert_eligibility(ref)
+    out = dict(elig)
+    out.update({
+        "seat": "cert-inquiry-bar",
+        "title": "出厂鞣制签 · 签章问询条",
+        "label": {
+            "red": "不及格锁：禁止放证",
+            "amber": "合账未齐套：等待干燥挂杆",
+            "green": "齐套可签：已及格脂润 + 干燥挂杆",
+            "gray": "无评分结论：不可排程",
+        }.get(elig["light"], "未知"),
+    })
+    return out
+
+
+cert_inquiry = inquiry
+ask_cert = inquiry
+inquiry_bar = inquiry
+
+
+def schedulable_batches() -> dict[str, Any]:
+    """签章可排程集合：仅含最新脂润 PASS 且干燥已登记的批次。"""
+    return chain_join.schedulable_batches()
+
+
+cert_queue = schedulable_batches
+schedulable = schedulable_batches
+
+
+def create_item(payload: dict[str, Any], actor: str = "system") -> dict[str, Any]:
+    """签写口：先过合账门——不及格脂润/未齐套批次禁止落 tan_cert 可签引用。"""
+    data = dict(payload or {})
+    drum = str(data.get("drum_no") or data.get("batch_no") or data.get("ref") or "").strip()
+    if not drum:
+        raise ValueError("drum_no不能为空")
+    elig = chain_join.cert_eligibility(drum)
+    if not elig["certifiable"]:
+        raise ValueError("签章合账未齐套，拒绝签写：" + "；".join(elig["reasons"]))
+    return _create_cert_baseline(payload, actor)
+
+
+def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
+    """签状态流转：进入签发类档位前复核合账门（历史草稿也不能抬成已签发）。"""
+    from services.policy import validate_status
+    validate_status("tan_cert", status)
+    if str(status) in chain_join.SIGN_STATUSES:
+        old = get_item(item_id)
+        if not old:
+            raise ValueError("记录不存在")
+        elig = chain_join.cert_eligibility(str(old.get("drum_no") or ""))
+        if not elig["certifiable"]:
+            raise ValueError("签章签发被合账门拒绝：" + "；".join(elig["reasons"]))
+    return _update_status_baseline(item_id, status, actor)
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -19,7 +78,7 @@ def get_item(item_id: int) -> dict[str, Any] | None:
     return dict(r) if r else None
 
 
-def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
+def _create_cert_baseline(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     data = dict(payload or {})
     data.setdefault("status", '草稿')
     data.setdefault("note", "")
@@ -53,7 +112,7 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     return item
 
 
-def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
+def _update_status_baseline(item_id: int, status: str, actor: str) -> dict[str, Any]:
     if not status:
         raise ValueError("状态不能为空")
     from services.policy import transition_note, validate_status

@@ -92,6 +92,30 @@ window.LT = {
     bar.classList.remove("hidden");
     bar.classList.toggle("err", !!err);
     bar.textContent = String(msg && msg.message ? msg.message : msg);
+  },
+  esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  },
+  lightText(light) {
+    return ({
+      red: "不及格锁 · 红灯阻断",
+      green: "齐套通过 · 绿灯",
+      amber: "合账待齐 · 黄灯",
+      gray: "无结论 · 灰灯"
+    })[light] || "状态未知";
+  },
+  seatBanner(seat, label) {
+    const light = (seat && (seat.light || seat.tone)) || "gray";
+    const title = LT.esc((seat && seat.title) || "工序席位");
+    const detail = LT.esc((seat && seat.detail) || "");
+    const pill = LT.esc(label || (seat && seat.label) || LT.lightText(light));
+    return `<div class="seat-bar seat-${light}" role="status">` +
+      `<span class="seat-light ${light}" aria-hidden="true"></span>` +
+      `<div class="seat-text"><div class="seat-title">${title}</div>` +
+      (detail ? `<div class="seat-detail">${detail}</div>` : "") + `</div>` +
+      `<span class="seat-pill ${light}">${pill}</span></div>`;
   }
 };
 LT.wireChrome();
